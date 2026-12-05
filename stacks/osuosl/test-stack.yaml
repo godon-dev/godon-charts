@@ -32,6 +32,26 @@ archive-db:
   storage:
     ephemeral: true
 
+  # WAL segment rolls were the estate's stalls (2026-12-05): a new segment was preallocated and
+  # synced before a tablet's writers could continue — 1–13 s on this disk — and system.transactions,
+  # the table every commit passes through, rolled most. A new segment is now an empty file that grows
+  # with its writes; the first segment starts at the maximum size, so a young table rolls once per
+  # 64 MB instead of seven times on its way there.
+  gflags:
+    master:
+      log_preallocate_segments: "false"
+      initial_log_segment_size_bytes: "67108864"
+    tserver:
+      log_preallocate_segments: "false"
+      initial_log_segment_size_bytes: "67108864"
+
+  # The Yugabyte UI's metrics sampler wrote a snapshot into system.metrics every 11 s — a table
+  # nothing in the estate reads (the observer reads the live metrics endpoint and the pushgateway);
+  # its rolls stalled the idle estate 314 times in one night. The UI stays; its sampler stops.
+  yugabytedUi:
+    metricsSnapshotter:
+      enabled: false
+
   # Configure hostPath volumes via extraVolumes
   master:
     extraVolumes:
