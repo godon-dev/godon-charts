@@ -20,6 +20,27 @@ windmill:
       tag: "16"
 
 ########################################
+## Component | Postgres Database for Windmill (the chart's windmill-db)
+########################################
+windmill-db:
+  primary:
+    # Windmill's database still waited for its log's flush on this disk after Yugabyte stopped fsyncing
+    # (2026-12-05): its workers logged 530 slow writes in 14 minutes — pings, job logs and stats, the
+    # job-state resources — 1–3 s each and all at the same instants, and every tender publishes its state to
+    # its worker on the trial path, so the tenders paused with the database. Commits no longer wait for the
+    # flush; the WAL writer flushes within ~200 ms. A process crash loses nothing; a host crash loses up to a
+    # few hundred ms of job bookkeeping — this stack's databases are recreated at every reinstall. The list
+    # restates the chart's two args (an override replaces the list) and adds the third; the vanilla postgres
+    # image reads `-c` only (it has no conf.d, so the chart's extendedConfiguration would be ignored).
+    args:
+      - "-c"
+      - "max_connections=500"
+      - "-c"
+      - "shared_buffers=128MB"
+      - "-c"
+      - "synchronous_commit=off"
+
+########################################
 ## Component | Knowledge Archive Database for Cooperating Config Robots
 ########################################
 archive-db:
