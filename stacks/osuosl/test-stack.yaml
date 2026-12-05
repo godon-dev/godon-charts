@@ -41,9 +41,17 @@ archive-db:
     master:
       log_preallocate_segments: "false"
       initial_log_segment_size_bytes: "67108864"
+      # The database's log is not fsynced at all (2026-12-05). Two camera rooms attributed the estate's pauses
+      # to the commit's wait for the log's flush on this disk (a flush 7–15 ms, with episodes of seconds; a commit
+      # to an unrelated table took 1–17 s inside 50 of 65 and 40 of 60 pauses, the bench never; the segment rolls
+      # above turned out not to be the stalls). With the flag on, a process crash loses nothing; a host crash can
+      # lose up to ~30 s of writes — this stack's database is recreated at every reinstall. The flag is not
+      # runtime-changeable in Yugabyte 2025.2 (no HTTP endpoint; tagged unsafe), so it is set here at pod start.
+      never_fsync: "true"
     tserver:
       log_preallocate_segments: "false"
       initial_log_segment_size_bytes: "67108864"
+      never_fsync: "true"
 
   # The Yugabyte UI's metrics sampler wrote a snapshot into system.metrics every 11 s — a table
   # nothing in the estate reads (the observer reads the live metrics endpoint and the pushgateway);
