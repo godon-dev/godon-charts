@@ -40,7 +40,7 @@ godon_seeder:
   - name: CONTROLLER_VERSION
     value: "0.60.21"
   - name: ROBOT_VERSION
-    value: "0.187.11"
+    value: "0.187.12"
   # Fresh-Windmill boot tolerance: first boot runs DB migrations
   # before the auth endpoint answers; give the seeder ~10 minutes.
   - name: SEEDER_MAX_RETRIES
@@ -62,13 +62,13 @@ windmill:
   windmill:
     image: "ghcr.io/windmill-labs/windmill-full"
     tag: "1.835.0"
-    # The chart's worker template sets RUST_LOG itself (rendered AFTER
-    # any worker-group extraEnv, so a duplicate extraEnv entry can never
-    # win). This knob is the one that reaches the worker pods — and via
-    # WHITELIST_ENVS on the robot group, the engine jobs. One
-    # instrumented window: engine crates at debug (the
-    # receiver-observation publish gate logs its skip reason at debug
-    # only), everything else at info.
+    # The windmill WORKER's own log level (the worker template sets
+    # RUST_LOG after any worker-group extraEnv). It does NOT reach the
+    # engine jobs: windmill's bash executor pins RUST_LOG=info on every
+    # bash job (v1.835.0 bash_executor.rs, set after the whitelisted
+    # env). The engine's filter is GODON_ENGINE_LOG — the robot group's
+    # extraEnv below, whitelisted to the jobs; the engine reads it
+    # first, then RUST_LOG, then info.
     rustLog: "info,godon_engine=debug"
     appReplicas: 1
     lspReplicas: 1
@@ -208,6 +208,12 @@ windmill:
           value: "http://godon-observability-opentelemetry-collector.godon-observability.svc.cluster.local:4318"
         - name: OTEL_SERVICE_NAME
           value: "godon-robots"
+        # The engine jobs' log filter (both tiers: the job log and the
+        # collector). The engine's own crates at debug, everything else
+        # at info; a diagnostic room names a crate here to turn its lines
+        # on. RUST_LOG cannot carry this: windmill pins it to info.
+        - name: GODON_ENGINE_LOG
+          value: "info,godon_engine=debug"
         - name: GODON_ARCHIVE_DB_SERVICE_HOST
           value: "yb-tservers.godon.svc.cluster.local"
         - name: GODON_ARCHIVE_DB_SERVICE_PORT
@@ -221,7 +227,7 @@ windmill:
         - name: PUSH_METRICS_ENABLED
           value: "true"
         - name: WHITELIST_ENVS
-          value: "OTEL_EXPORTER_OTLP_ENDPOINT,OTEL_SERVICE_NAME,GODON_API_SERVICE_PORT,GODON_METADATA_DB_SERVICE_PORT,YB_TSERVER_SERVICE_SERVICE_PORT,GODON_API_SERVICE_HOST,GODON_METADATA_DB_SERVICE_HOST,YB_TSERVER_SERVICE_SERVICE_HOST,YB_TSERVER_SERVICE_SERVICE_PORT_TCP_YSQL_PORT,GODON_ARCHIVE_DB_SERVICE_HOST,GODON_ARCHIVE_DB_SERVICE_PORT,GODON_ARCHIVE_DB_USER,GODON_ARCHIVE_DB_PASSWORD,PUSH_GATEWAY_URL,PUSH_METRICS_ENABLED,GODON_DETECTION_DEBUG,GODON_CAUSAL_URL,GODON_API_URL,RUST_LOG"
+          value: "OTEL_EXPORTER_OTLP_ENDPOINT,OTEL_SERVICE_NAME,GODON_API_SERVICE_PORT,GODON_METADATA_DB_SERVICE_PORT,YB_TSERVER_SERVICE_SERVICE_PORT,GODON_API_SERVICE_HOST,GODON_METADATA_DB_SERVICE_HOST,YB_TSERVER_SERVICE_SERVICE_HOST,YB_TSERVER_SERVICE_SERVICE_PORT_TCP_YSQL_PORT,GODON_ARCHIVE_DB_SERVICE_HOST,GODON_ARCHIVE_DB_SERVICE_PORT,GODON_ARCHIVE_DB_USER,GODON_ARCHIVE_DB_PASSWORD,PUSH_GATEWAY_URL,PUSH_METRICS_ENABLED,GODON_DETECTION_DEBUG,GODON_CAUSAL_URL,GODON_API_URL,RUST_LOG,GODON_ENGINE_LOG"
         resources:
           requests:
             cpu: "50m"
