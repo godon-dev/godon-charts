@@ -317,7 +317,7 @@ observer:
 causal:
   image:
     repository: "ghcr.io/godon-dev/godon-causal"
-    tag: "0.22.42"
+    tag: "0.22.43"
     pullPolicy: IfNotPresent
     pullSecret: ""
 
