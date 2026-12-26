@@ -423,7 +423,7 @@ pushgateway:
 api:
   image:
     repository: "ghcr.io/godon-dev/godon-api"
-    tag: "0.0.38"
+    tag: "0.0.39"
     pullPolicy: IfNotPresent
     pullSecret: ""
 
