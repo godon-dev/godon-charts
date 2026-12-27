@@ -257,7 +257,7 @@ windmill:
 observer:
   image:
     repository: "ghcr.io/godon-dev/godon-observer"
-    tag: "0.72.2"
+    tag: "0.72.3"
     pullPolicy: IfNotPresent
     pullSecret: ""
 
@@ -317,7 +317,7 @@ observer:
 causal:
   image:
     repository: "ghcr.io/godon-dev/godon-causal"
-    tag: "0.23.0"
+    tag: "0.23.2"
     pullPolicy: IfNotPresent
     pullSecret: ""
 
@@ -423,7 +423,7 @@ pushgateway:
 api:
   image:
     repository: "ghcr.io/godon-dev/godon-api"
-    tag: "0.0.39"
+    tag: "0.0.40"
     pullPolicy: IfNotPresent
     pullSecret: ""
 
@@ -468,7 +468,7 @@ api:
 mcp:
   image:
     repository: "ghcr.io/godon-dev/godon-mcp"
-    tag: "0.0.12"
+    tag: "0.0.13"
     pullPolicy: IfNotPresent
     pullSecret: ""
 

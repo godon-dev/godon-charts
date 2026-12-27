@@ -286,7 +286,6 @@ jobs:
 
           # 1. The live map: nodes + characterized edges, partial by design
           run_test "Wirkwit (live map)" curl -sf ${API_URL}/wirkwit
-          run_test "Wirkwit (former route /connectome still answers)" curl -sf ${API_URL}/connectome
 
           # 2. Measured curves with honest bars
           run_test "Wirkwit curves" curl -sf ${API_URL}/wirkwit/curves
