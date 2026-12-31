@@ -353,6 +353,13 @@ causal:
     value: "http://godon-observability-opentelemetry-collector.godon-observability.svc.cluster.local:4318"
   - name: OTEL_SERVICE_NAME
     value: "godon-causal"
+  # Patch 1's diagnostic channel (godon-images, the attribution failure-path
+  # prints): the ATTR-DIAG lines ride at debug; a diagnostic room opens this
+  # channel, a normal deployment stays at the image's info. Overrides the
+  # image's RUST_LOG=info (default.nix); the startup line prints the filter
+  # in force so the estate read can grep it before any dispatch.
+  - name: RUST_LOG
+    value: "info,godon_causal=debug"
 
   livenessProbe:
     enabled: true
